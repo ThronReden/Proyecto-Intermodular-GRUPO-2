@@ -28,7 +28,7 @@ create table if not exists visitantes(
 );
 
 create table if not exists jurados(
-	id_jurados INT auto_increment PRIMARY KEY,
+	id_jurado INT auto_increment PRIMARY KEY,
     visitante_id INT NOT NULL,
 
     FOREIGN KEY (visitante_id) REFERENCES visitantes(id_visitante)
