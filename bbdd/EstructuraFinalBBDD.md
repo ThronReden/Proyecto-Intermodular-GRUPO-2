@@ -61,10 +61,16 @@ Evaluaciones:
   nota_final (generada automáticamente: 40% mensaje + 40% creatividad + 20% audiovisual)
   UNIQUE (participacion_id, jurado_id)
 
-Productos:
-  id_producto (PK)
+Catálogos:
+  id_catalogo (PK)
   empresa_id (FK → Empresas) (NOT NULL)
   nombre (NOT NULL)
-  caracteristicas (opcional)
-  precio (DECIMAL 4,2) (NOT NULL)
-  referencia (UNIQUE, NOT NULL)
+
+Productos:
+  id_producto (PK, identificador interno de la BBDD)
+  catalogo_id (FK → Catálogos) (NOT NULL)
+  nombre (NOT NULL)
+  foto_dir (ruta o dirección de la fotografía del artículo)
+  precio (DECIMAL 10,2; NOT NULL)
+  referencia (VARCHAR 50, UNIQUE, NOT NULL)
+
