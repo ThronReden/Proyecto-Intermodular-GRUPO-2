@@ -124,7 +124,7 @@ CREATE TABLE if not exists evaluaciones (
             nota_mensaje * 0.4 + nota_creatividad * 0.4 + nota_audiovisual * 0.2
         ) STORED,
     
-
+	
     CONSTRAINT uq_evaluador_participacion
         UNIQUE (participacion_id, jurado_id),
 
@@ -143,17 +143,29 @@ CREATE TABLE if not exists evaluaciones (
     CHECK (nota_audiovisual BETWEEN 0 AND 10)
 );
 
-create table if not exists prdouctos(
-	id_producto INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS catalogos (
+    id_catalogo INT AUTO_INCREMENT PRIMARY KEY,
     empresa_id INT NOT NULL,
-    nombre VARCHAR(50) NOT NULL,
-    caracteristicas VARCHAR(500),
-    precio DECIMAL(4,2) NOT NULL,
-    referencia VARCHAR (50) UNIQUE NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+
     FOREIGN KEY (empresa_id)
-		REFERENCES empresas(id_empresa)
+        REFERENCES empresas(id_empresa)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-
 );
 
+CREATE TABLE IF NOT EXISTS productos (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    catalogo_id INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    foto_dir VARCHAR(255),
+    precio DECIMAL(10,2) NOT NULL,
+    referencia VARCHAR(50) UNIQUE NOT NULL,
+
+    FOREIGN KEY (catalogo_id)
+        REFERENCES catalogos(id_catalogo)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CHECK (precio >= 0)
+);
