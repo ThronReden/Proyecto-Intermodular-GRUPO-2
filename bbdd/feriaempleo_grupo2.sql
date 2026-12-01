@@ -9,7 +9,7 @@ create table if not exists usuarios(
     Contrasena VARCHAR(255) NOT NULL,
     
 	CONSTRAINT chk_email CHECK (Email LIKE '%@%'),
-    CONSTRAINT chk_nombre CHECK (CHAR_LENGTH(Nombre) >= 2),
+    CONSTRAINT chk_nombre CHECK (CHAR_LENGTH(Nombre) >= 2)
 	
 );
 
