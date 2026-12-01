@@ -48,7 +48,6 @@ CREATE TABLE IF NOT EXISTS administradores (
 CREATE TABLE if not exists empresas (
     id_empresa INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
-    centro_id INT NOT NULL,
     descripcion VARCHAR(1000), -- opcional
     telefono VARCHAR(20),
     logo_dir VARCHAR(255),
