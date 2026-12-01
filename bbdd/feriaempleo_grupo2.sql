@@ -10,8 +10,6 @@ create table if not exists usuarios(
     
 	CONSTRAINT chk_email CHECK (Email LIKE '%@%'),
     CONSTRAINT chk_nombre CHECK (CHAR_LENGTH(Nombre) >= 2),
-    CONSTRAINT chk_contrasena CHECK (CHAR_LENGTH(Contrasena) >= 8
-    AND Contrasena REGEXP '[A-Z]')
 	
 );
 
@@ -35,6 +33,16 @@ create table if not exists jurados(
     ON DELETE CASCADE
 	ON UPDATE CASCADE,
     CONSTRAINT uq_jurado_visitante UNIQUE (visitante_id)
+);
+
+CREATE TABLE IF NOT EXISTS administradores (
+    id_administrador INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id_usuario)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT uq_administrador_usuario UNIQUE (usuario_id)
 );
 
 CREATE TABLE if not exists empresas (
