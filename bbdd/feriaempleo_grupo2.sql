@@ -28,7 +28,7 @@ create table if not exists visitantes(
 );
 
 create table if not exists jurados(
-	id_jurados INT auto_increment PRIMARY KEY,
+	id_jurado INT auto_increment PRIMARY KEY,
     visitante_id INT NOT NULL,
 
     FOREIGN KEY (visitante_id) REFERENCES visitantes(id_visitante)
@@ -50,7 +50,7 @@ CREATE TABLE if not exists empresas (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id_usuario)
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-    CONSTRAINT uq_empresa_usuario UNIQUE (usuario_id),
+    CONSTRAINT uq_empresa_usuario UNIQUE (usuario_id)
 
 );
 
@@ -89,7 +89,7 @@ CREATE TABLE if not exists participaciones (
     FOREIGN KEY (categoria_id)
         REFERENCES categorias(id_categoria)
         ON DELETE CASCADE
-        ON UPDATE CASCADE,
+        ON UPDATE CASCADE
 	
 
 );
@@ -108,7 +108,7 @@ CREATE TABLE if not exists publicaciones (
         ON UPDATE CASCADE,
 
 	    CONSTRAINT uq_participacion_plataforma
-        UNIQUE (participacion_id, plataforma),
+        UNIQUE (participacion_id, plataforma)
 );
 
 CREATE TABLE if not exists evaluaciones (
@@ -124,7 +124,7 @@ CREATE TABLE if not exists evaluaciones (
             nota_mensaje * 0.4 + nota_creatividad * 0.4 + nota_audiovisual * 0.2
         ) STORED,
     
-
+	
     CONSTRAINT uq_evaluador_participacion
         UNIQUE (participacion_id, jurado_id),
 
@@ -143,3 +143,29 @@ CREATE TABLE if not exists evaluaciones (
     CHECK (nota_audiovisual BETWEEN 0 AND 10)
 );
 
+CREATE TABLE IF NOT EXISTS catalogos (
+    id_catalogo INT AUTO_INCREMENT PRIMARY KEY,
+    empresa_id INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+
+    FOREIGN KEY (empresa_id)
+        REFERENCES empresas(id_empresa)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS productos (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    catalogo_id INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    foto_dir VARCHAR(255),
+    precio DECIMAL(10,2) NOT NULL,
+    referencia VARCHAR(50) UNIQUE NOT NULL,
+
+    FOREIGN KEY (catalogo_id)
+        REFERENCES catalogos(id_catalogo)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CHECK (precio >= 0)
+);
