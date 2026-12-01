@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expositores · Feria Virtual La Salle 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/Parte_Visual.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="index.html">La Salle</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="index.html#acerca">Acerca de</a></li>
+      <li><a href="programa.html">Programa</a></li>
+      <li><a href="expositores.html" class="active">Expositores</a></li>
+      <li><a href="conferencias.html">Conferencias</a></li>
+      <li><a href="registro.html">Registro</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="pagina-titulo">
+    <h1>Expositores</h1>
+    <p>Busca empresas por nombre, área de trabajo, país o ubicación del stand.</p>
+  </section>
+
+  <section class="contenido">
+    <div class="filtros">
+      <label>Buscar
+        <input type="search" id="buscar" placeholder="Nombre, área, país, stand…" autocomplete="off">
+      </label>
+      <label>Área de trabajo
+        <select id="area"><option value="">Todas</option></select>
+      </label>
+    </div>
+    <p class="contador" id="contador" role="status"></p>
+    <ul class="lista-expositores" id="lista"></ul>
+    <p class="sin-resultados" id="vacio" hidden>No hay expositores que coincidan. Prueba con otra palabra o cambia el área.</p>
+    <a class="btn btn-primario volver" href="index.html">Volver al inicio</a>
+  </section>
+</main>
+
+<footer>
+  <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
+</footer>
+<script src="./app.js"></script>
+<script>
+  const emp = todasEmpresas();
+  const lista = document.getElementById("lista"), buscar = document.getElementById("buscar"), area = document.getElementById("area");
+  lista.innerHTML = emp.map(e => `<li>
+    <h3>${esc(e.nombre)}</h3><span class="area">${esc(e.area)}</span>
+    <p>${esc(e.descripcion)}</p>
+    <p class="datos"><b>Ubicación:</b> ${esc(e.stand)} · <b>País:</b> ${esc(e.pais)}<br>
+    <b>Teléfono:</b> ${esc(e.telefono)}${e.meet ? `<br><a href="${esc(e.meet)}" target="_blank" rel="noopener">Reunión en Google Meet</a>` : ""}</p>
+  </li>`).join("");
+  [...new Set(emp.map(e => e.area))].sort().forEach(a => area.add(new Option(a, a)));
+  const filas = [...lista.children], contador = document.getElementById("contador"), vacio = document.getElementById("vacio");
+  const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function filtrar() {
+    const q = norm(buscar.value.trim()), a = area.value; let n = 0;
+    filas.forEach(li => {
+      li.hidden = !(norm(li.textContent).includes(q) && (!a || li.querySelector(".area").textContent === a));
+      if (!li.hidden) n++;
+    });
+    contador.textContent = n + " de " + filas.length + " expositores";
+    vacio.hidden = n !== 0;
+  }
+  buscar.addEventListener("input", filtrar); area.addEventListener("change", filtrar); filtrar();
+</script>
+</body>
+</html>

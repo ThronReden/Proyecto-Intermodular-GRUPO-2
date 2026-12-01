@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro · Feria Virtual La Salle 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/Parte_Visual.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="index.html">La Salle</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="index.html#acerca">Acerca de</a></li>
+      <li><a href="programa.html">Programa</a></li>
+      <li><a href="expositores.html">Expositores</a></li>
+      <li><a href="conferencias.html">Conferencias</a></li>
+      <li><a href="registro.html" class="active">Registro</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="pagina-titulo">
+    <h1>Crea tu cuenta</h1>
+    <p>Regístrate como visitante o como empresa expositora.</p>
+  </section>
+
+  <section class="contenido">
+    <form class="form-registro" id="f">
+      <div class="tipo" role="radiogroup" aria-label="Tipo de cuenta">
+        <label><input type="radio" name="tipo" value="visitante" checked> Visitante</label>
+        <label><input type="radio" name="tipo" value="empresa"> Empresa</label>
+      </div>
+      <label><span id="l-nombre">Nombre</span>
+        <input type="text" name="nombre" minlength="2" maxlength="50" autocomplete="name" required>
+      </label>
+      <div class="bloque" id="b-vis">
+        <label>Apellidos
+          <input type="text" name="apellidos" maxlength="100" autocomplete="family-name" required>
+        </label>
+      </div>
+      <label>Correo electrónico
+        <input type="email" name="email" maxlength="100" autocomplete="email" required>
+      </label>
+      <label>Contraseña <small>(mínimo 8 caracteres y una mayúscula)</small>
+        <input type="password" name="contrasena" minlength="8" pattern=".*[A-Z].*" title="Mínimo 8 caracteres e incluir al menos una mayúscula" autocomplete="new-password" required>
+      </label>
+      <div class="bloque" id="b-emp" hidden>
+        <label>Teléfono
+          <input type="tel" name="telefono" maxlength="20" autocomplete="tel">
+        </label>
+        <label>Descripción <small>(opcional, máx. 1000 caracteres)</small>
+          <textarea name="descripcion" maxlength="1000" rows="3"></textarea>
+        </label>
+        <label>Logo <small>(opcional)</small>
+          <input type="file" name="logo" accept="image/*">
+        </label>
+        <label>Vídeo de presentación <small>(opcional)</small>
+          <input type="file" name="video" accept="video/*">
+        </label>
+        <label>Enlace de Google Meet <small>(opcional)</small>
+          <input type="url" name="meet" maxlength="500" placeholder="https://meet.google.com/...">
+        </label>
+      </div>
+      <button class="btn btn-primario" type="submit">Crear cuenta</button>
+      <p class="mensaje-ok" id="msg" role="status"></p>
+      <p style="font-size:.85rem">¿Ya tienes cuenta? <a href="login.html" style="text-decoration:underline;font-weight:700">Inicia sesión</a></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
+</footer>
+<script src="./app.js"></script>
+<script>
+  const f = document.getElementById("f"), msg = document.getElementById("msg");
+  const el = n => f.elements[n], esEmpresa = () => el("tipo").value === "empresa";
+  function ajustar() {
+    const e = esEmpresa();
+    document.getElementById("b-vis").hidden = e;
+    document.getElementById("b-emp").hidden = !e;
+    el("apellidos").required = !e;
+    el("telefono").required = e;
+    document.getElementById("l-nombre").textContent = e ? "Nombre de la empresa" : "Nombre";
+  }
+  f.querySelectorAll('[name="tipo"]').forEach(r => r.addEventListener("change", ajustar));
+  function aviso(t, error) { msg.textContent = t; msg.className = "mensaje-ok visible" + (error ? " error" : ""); }
+
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const us = LS.get("usuarios", []), email = el("email").value.trim().toLowerCase();
+    if (us.some(u => u.email === email)) return aviso("Ese correo ya está registrado.", true);
+    const u = { id: Date.now(), tipo: esEmpresa() ? "empresa" : "visitante", nombre: el("nombre").value.trim(), email, pass: await hash(el("contrasena").value) };
+    if (esEmpresa()) {
+      u.telefono = el("telefono").value.trim();
+      u.descripcion = el("descripcion").value.trim();
+      u.logo = el("logo").files[0]?.name || "";
+      u.video = el("video").files[0]?.name || "";
+      u.meet = el("meet").value.trim();
+    } else u.apellidos = el("apellidos").value.trim();
+    us.push(u); LS.set("usuarios", us);
+    LS.set("sesion", { id: u.id, nombre: u.nombre, tipo: u.tipo });
+    f.reset(); ajustar(); pintarSesion();
+    aviso("¡Registro completado! Ya tienes la sesión iniciada y puedes votar.");
+  });
+</script>
+</body>
+</html>

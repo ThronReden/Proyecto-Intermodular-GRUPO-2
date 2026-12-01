@@ -9,6 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/Parte_Visual.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  /* Pie de página: Navegación y Síguenos centrados, uno al lado del otro */
+  footer.pie-centrado { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2rem 6rem; }
+  footer.pie-centrado .legal { flex: 0 0 100%; }
+</style>
 </head>
 <body>
 
@@ -123,7 +128,7 @@
   </section>
 </main>
 
-<footer id="contacto">
+<footer id="contacto" class="pie-centrado">
   <div>
     <h4>Navegación</h4>
     <ul>
@@ -152,12 +157,6 @@
     </a>
   </p>
 </div>
-  <form id="registro" onsubmit="return false">
-    <h4>Regístrate</h4>
-    <label>Nombre <input type="text" autocomplete="name"></label>
-    <label>Correo electrónico <input type="email" autocomplete="email"></label>
-    <button class="btn btn-primario" type="submit">Enviar</button>
-  </form>
   <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
 </footer>
 
