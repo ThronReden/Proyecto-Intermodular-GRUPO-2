@@ -13,7 +13,7 @@ namespace api.Dtos
         [Required, EmailAddress, MaxLength(100)]
         public string Email { get; set; } = "";
 
-        [Required, ContrasenaSegura]
+        [Required, MaxLength(72), ContrasenaSegura]
         public string Contrasena { get; set; } = "";
 
         [Required, Compare(nameof(Contrasena), ErrorMessage = "Las contraseñas no coinciden")]
