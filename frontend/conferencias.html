@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferencias · Feria Virtual La Salle 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/Parte_Visual.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="index.html">La Salle</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="index.html#acerca">Acerca de</a></li>
+      <li><a href="programa.html">Programa</a></li>
+      <li><a href="expositores.html">Expositores</a></li>
+      <li><a href="conferencias.html" class="active">Conferencias</a></li>
+      <li><a href="registro.html">Registro</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="pagina-titulo">
+    <h1>Conferencias</h1>
+    <p>Horarios de las conferencias de la feria</p>
+  </section>
+
+  <section class="contenido">
+    <ul class="conferencias-lista" id="lista"></ul>
+    <a class="btn btn-primario volver" href="registro.html">Regístrate ahora</a>
+  </section>
+</main>
+
+<footer>
+  <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
+</footer>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+<script>
+  const fmt = (d, o) => new Date(d).toLocaleString("es-ES", Object.assign({ timeZone: "Europe/Madrid" }, o));
+  document.getElementById("lista").innerHTML = EVENTOS.map(e => `<li>
+    <time datetime="${esc(e.datetime)}">${fmt(e.datetime, { hour: "2-digit", minute: "2-digit" })}</time>
+    <div><h3>${esc(e.nombre)}</h3><p>${esc(e.descripcion)}</p>
+    <a class="btn btn-primario" href="${esc(e.meet)}" target="_blank" rel="noopener">Unirse por Google Meet</a></div>
+  </li>`).join("");
+</script>
+</body>
+</html>

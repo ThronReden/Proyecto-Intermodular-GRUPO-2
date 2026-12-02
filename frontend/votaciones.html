@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votaciones · Feria Virtual La Salle 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/Parte_Visual.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="index.html">La Salle</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="index.html#acerca">Acerca de</a></li>
+      <li><a href="programa.html">Programa</a></li>
+      <li><a href="expositores.html">Expositores</a></li>
+      <li><a href="conferencias.html">Conferencias</a></li>
+      <li><a href="registro.html">Registro</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="pagina-titulo">
+    <h1>Votaciones</h1>
+    <p>Vota por tu empresa favorita. Cada usuario tiene un único voto.</p>
+  </section>
+
+  <section class="contenido">
+    <div class="aviso" id="aviso" hidden></div>
+    <form id="f"><div class="candidatos" id="lista"></div>
+      <button class="btn btn-primario volver" id="votar" type="submit" style="margin-top:0">Votar</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
+</footer>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+<script>
+  const s = LS.get("sesion", null), cand = todasEmpresas();
+  const aviso = document.getElementById("aviso"), lista = document.getElementById("lista"), btn = document.getElementById("votar");
+  function pintar() {
+    const votos = LS.get("votos", {}), mio = s && votos[s.id];
+    const cuenta = {}; Object.values(votos).forEach(c => cuenta[c] = (cuenta[c] || 0) + 1);
+    aviso.hidden = false;
+    if (!s) aviso.innerHTML = 'Necesitas <a href="login.html">iniciar sesión</a> o <a href="registro.html">registrarte</a> para votar.';
+    else if (mio) aviso.textContent = "Ya has votado. Solo se permite un voto por usuario.";
+    else { aviso.hidden = true; }
+    lista.innerHTML = cand.map(c => `<label>
+      <input type="radio" name="c" value="${esc(c.id)}" ${!s || mio ? "disabled" : ""} ${mio === c.id ? "checked" : ""}>
+      <span>${esc(c.nombre)}</span><span class="cat">${esc(c.categoria)}</span>
+      ${mio ? `<span class="votos">${cuenta[c.id] || 0} votos</span>` : ""}</label>`).join("");
+    btn.hidden = !s || !!mio;
+  }
+  document.getElementById("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const sel = document.querySelector('[name="c"]:checked'); if (!sel || !s) return;
+    const votos = LS.get("votos", {}); if (votos[s.id]) return;
+    votos[s.id] = sel.value; LS.set("votos", votos); pintar();
+  });
+  pintar();
+</script>
+</body>
+</html>
