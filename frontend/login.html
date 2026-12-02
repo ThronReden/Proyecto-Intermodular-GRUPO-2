@@ -50,16 +50,31 @@
 <footer>
   <p class="legal">© 2027 La Salle · Todos los derechos reservados</p>
 </footer>
+<script src="./config.js"></script>
 <script src="./app.js"></script>
 <script>
   const f = document.getElementById("f"), msg = document.getElementById("msg");
+
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const h = await hash(f.elements.pass.value), email = f.elements.email.value.trim().toLowerCase();
-    const u = LS.get("usuarios", []).find(x => x.email === email && x.pass === h);
-    if (!u) { msg.textContent = "Correo o contraseña incorrectos."; msg.classList.add("visible"); return; }
-    LS.set("sesion", { id: u.id, nombre: u.nombre, tipo: u.tipo });
-    location.href = "index.html";
+    msg.classList.remove("visible");
+
+    try {
+      const data = await apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: f.elements.email.value.trim(),
+          contrasena: f.elements.pass.value
+        })
+      });
+
+      localStorage.setItem("token", data.token);
+      LS.set("sesion", data.usuario);
+      location.href = "index.html";
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add("visible");
+    }
   });
 </script>
 </body>

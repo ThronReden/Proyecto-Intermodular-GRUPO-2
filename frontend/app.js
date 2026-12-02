@@ -4,9 +4,32 @@ const LS = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-async function hash(t) {
-  try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-  catch { return "plain:" + t; }
+
+async function apiFetch(endpoint, options = {}) {
+  const token = localStorage.getItem("token");
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers
+  };
+
+  const res = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+
+  if (!res.ok) {
+    // Extrae errores de validación de ASP.NET Core (data.errors) o mensajes (data.message / data.detail)
+    const msg = data?.errors
+      ? Object.values(data.errors).flat().join(" · ")
+      : (data?.message || data?.detail || `Error (${res.status})`);
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function cerrarSesion() {
+  localStorage.removeItem("token");
+  LS.set("sesion", null);
 }
 
 const EMPRESAS = [
@@ -47,10 +70,30 @@ function pintarSesion() {
   const li = document.getElementById("li-sesion"); if (!li) return;
   const s = LS.get("sesion", null); li.innerHTML = "";
   const a = document.createElement("a");
-  if (s) { a.href = "#"; a.textContent = "Salir (" + s.nombre + ")"; a.onclick = e => { e.preventDefault(); LS.set("sesion", null); location.reload(); }; }
-  else { a.href = "login.html"; a.textContent = "Iniciar sesión"; if (location.pathname.endsWith("login.html")) a.className = "active"; }
+  if (s) {
+    a.href = "#";
+    a.textContent = "Salir (" + s.nombre + ")";
+    a.onclick = e => { e.preventDefault(); cerrarSesion(); location.href = "index.html"; };
+  } else {
+    a.href = "login.html";
+    a.textContent = "Iniciar sesión";
+    if (location.pathname.endsWith("login.html")) a.className = "active";
+  }
   li.appendChild(a);
 }
+
+async function verificarSesionActiva() {
+  if (!localStorage.getItem("token")) return;
+  try {
+    const usuario = await apiFetch("/api/auth/me");
+    LS.set("sesion", usuario);
+  } catch {
+    // Si el token caducó o es inválido (401), limpiamos la sesión local
+    cerrarSesion();
+  }
+  pintarSesion();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const ul = document.querySelector(".nav ul"); if (!ul) return;
   const enlace = (href, texto) => {
@@ -59,5 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return li;
   };
   const s = document.createElement("li"); s.id = "li-sesion";
-  ul.append(enlace("votaciones.html", "Votaciones"), enlace("nosotros.html", "Nosotros"), s); pintarSesion();
+  ul.append(enlace("votaciones.html", "Votaciones"), enlace("nosotros.html", "Nosotros"), s);
+  pintarSesion();
+  verificarSesionActiva();
 });
