@@ -49,13 +49,18 @@
       <label>Correo electrónico
         <input type="email" name="email" maxlength="100" autocomplete="email" required>
       </label>
-      <label>Contraseña <small>(mínimo 8 caracteres y una mayúscula)</small>
-        <input type="password" name="contrasena" minlength="8" pattern=".*[A-Z].*" title="Mínimo 8 caracteres e incluir al menos una mayúscula" autocomplete="new-password" required>
+      <label>Contraseña <small>(mínimo 8 caracteres, mayúscula, minúscula y número)</small>
+        <input type="password" name="contrasena" minlength="8" maxlength="72" autocomplete="new-password" required>
+      </label>
+      <label>Confirmar contraseña
+        <input type="password" name="confirmarContrasena" maxlength="72" autocomplete="new-password" required>
       </label>
       <div class="bloque" id="b-emp" hidden>
         <label>Teléfono
           <input type="tel" name="telefono" maxlength="20" autocomplete="tel">
         </label>
+        <!-- COMENTO EL RESTO POR AHORA, NO ESTAN IMPLEMENTADOS -->
+        <!--
         <label>Descripción <small>(opcional, máx. 1000 caracteres)</small>
           <textarea name="descripcion" maxlength="1000" rows="3"></textarea>
         </label>
@@ -68,6 +73,7 @@
         <label>Enlace de Google Meet <small>(opcional)</small>
           <input type="url" name="meet" maxlength="500" placeholder="https://meet.google.com/...">
         </label>
+        -->
       </div>
       <button class="btn btn-primario" type="submit">Crear cuenta</button>
       <p class="mensaje-ok" id="msg" role="status"></p>
@@ -84,12 +90,12 @@
 <script>
   const f = document.getElementById("f"), msg = document.getElementById("msg");
   const el = n => f.elements[n], esEmpresa = () => el("tipo").value === "empresa";
+
   function ajustar() {
     const e = esEmpresa();
     document.getElementById("b-vis").hidden = e;
     document.getElementById("b-emp").hidden = !e;
     el("apellidos").required = !e;
-    el("telefono").required = e;
     document.getElementById("l-nombre").textContent = e ? "Nombre de la empresa" : "Nombre";
   }
   f.querySelectorAll('[name="tipo"]').forEach(r => r.addEventListener("change", ajustar));
@@ -97,20 +103,39 @@
 
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const us = LS.get("usuarios", []), email = el("email").value.trim().toLowerCase();
-    if (us.some(u => u.email === email)) return aviso("Ese correo ya está registrado.", true);
-    const u = { id: Date.now(), tipo: esEmpresa() ? "empresa" : "visitante", nombre: el("nombre").value.trim(), email, pass: await hash(el("contrasena").value) };
-    if (esEmpresa()) {
-      u.telefono = el("telefono").value.trim();
-      u.descripcion = el("descripcion").value.trim();
-      u.logo = el("logo").files[0]?.name || "";
-      u.video = el("video").files[0]?.name || "";
-      u.meet = el("meet").value.trim();
-    } else u.apellidos = el("apellidos").value.trim();
-    us.push(u); LS.set("usuarios", us);
-    LS.set("sesion", { id: u.id, nombre: u.nombre, tipo: u.tipo });
-    f.reset(); ajustar(); pintarSesion();
-    aviso("¡Registro completado! Ya tienes la sesión iniciada y puedes votar.");
+    const contrasena = el("contrasena").value;
+    const confirmarContrasena = el("confirmarContrasena").value;
+
+    if (contrasena !== confirmarContrasena) {
+      return aviso("Las contraseñas no coinciden.", true);
+    }
+
+    const endpoint = esEmpresa() ? "/api/auth/registro/empresa" : "/api/auth/registro/visitante";
+    const body = esEmpresa()
+      ? {
+          nombre: el("nombre").value.trim(),
+          email: el("email").value.trim(),
+          telefono: el("telefono").value.trim() || null,
+          contrasena,
+          confirmarContrasena
+        }
+      : {
+          nombre: el("nombre").value.trim(),
+          apellidos: el("apellidos").value.trim(),
+          email: el("email").value.trim(),
+          contrasena,
+          confirmarContrasena
+        };
+
+    try {
+      await apiFetch(endpoint, { method: "POST", body: JSON.stringify(body) });
+      f.reset();
+      ajustar();
+      aviso("¡Registro completado! Redirigiendo a iniciar sesión...");
+      setTimeout(() => { location.href = "login.html"; }, 1200);
+    } catch (err) {
+      aviso(err.message, true);
+    }
   });
 </script>
 </body>
