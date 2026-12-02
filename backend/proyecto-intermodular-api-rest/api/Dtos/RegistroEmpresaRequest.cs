@@ -10,8 +10,8 @@ namespace api.Dtos
         [Required, EmailAddress, MaxLength(100)]
         public string Email { get; set; } = "";
 
-        [Required, Phone, MaxLength(20)]
-        public string Telefono { get; set; } = "";
+        [Phone, MaxLength(20)]
+        public string? Telefono { get; set; }
 
         [Required, MaxLength(72), ContrasenaSegura]
         public string Contrasena { get; set; } = "";

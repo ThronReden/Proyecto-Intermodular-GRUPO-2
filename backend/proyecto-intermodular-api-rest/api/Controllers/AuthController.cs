@@ -36,7 +36,7 @@ namespace api.Controllers
         [HttpPost("registro/visitante")]
         public async Task<IActionResult> RegistroVisitante(RegistroVisitanteRequest request)
         {
-            var email = request.Email.Trim();
+            var email = request.Email.Trim().ToLowerInvariant();
             // 409 si el email ya existe
             if (await _db.Usuarios.AnyAsync(u => u.Email == email))
             {
@@ -72,14 +72,14 @@ namespace api.Controllers
         }
 
         /// <summary>
-        /// Registra un usuario visitante nuevo a partir de una peticion, solo si es valida.
+        /// Registra un usuario empresa nuevo a partir de una peticion, solo si es valida.
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("registro/empresa")]
         public async Task<IActionResult> RegistroEmpresa(RegistroEmpresaRequest request)
         {
-            var email = request.Email.Trim();
+            var email = request.Email.Trim().ToLowerInvariant();
             // 409 si el email ya existe
             if (await _db.Usuarios.AnyAsync(u => u.Email == email))
             {
@@ -91,7 +91,10 @@ namespace api.Controllers
                 Nombre = request.Nombre.Trim(),
                 Email = email,
                 Contrasena = BCrypt.Net.BCrypt.HashPassword(request.Contrasena),
-                Empresa = new Empresa { Telefono = request.Telefono }
+                Empresa = new Empresa 
+                { 
+                    Telefono = string.IsNullOrWhiteSpace(request.Telefono) ? null : request.Telefono.Trim() 
+                }
             };
             _db.Usuarios.Add(usuario);
             // Guardamos los cambios y nos protejemos de la condición de carrera
@@ -122,7 +125,7 @@ namespace api.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
-            var email = request.Email.Trim();
+            var email = request.Email.Trim().ToLowerInvariant();
 
             // Comprobamos si el usuario existe
             var usuario = await _db.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
