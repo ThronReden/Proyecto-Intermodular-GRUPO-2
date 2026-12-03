@@ -3,17 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>III Feria Virtual La Salle · Business Match 2027</title>
+<title>Feria Virtual La Salle · Business Match 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/Parte_Visual.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
   /* Pie de página: Navegación y Síguenos centrados, uno al lado del otro */
   footer.pie-centrado { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2rem 6rem; }
   footer.pie-centrado .legal { flex: 0 0 100%; }
+  .estrella { width: min(100%, 360px); height: auto; overflow: visible; filter: drop-shadow(0 0 16px rgba(255,196,0,.45)); }
+  @media (max-width: 800px) { .estrella { width: 200px; } }
 </style>
+
 </head>
 <body>
 
@@ -64,7 +68,9 @@
       </div>
     </div>
     <div class="hero-visual" aria-hidden="true">
-      <div class="globo"></div>
+      <svg class="estrella" viewBox="0 0 200 200" role="img" aria-label="Estrella">
+        <polygon points="83.0,23.8 115.0,70.2 171.0,63.0 136.8,107.9 160.9,158.9 107.7,140.2 66.6,178.9 68.0,122.5 18.4,95.4 72.5,79.2" fill="rgba(255,255,255,.04)" stroke="var(--amarillo)" stroke-width="9" stroke-linejoin="round"/>
+      </svg>
     </div>
   </section>
 
@@ -121,8 +127,7 @@
   <section class="expositores" id="expositores">
     <h2>Expositores destacados</h2>
     <ul class="logos">
-      <li>Empresa 1</li><li>Empresa 2</li><li>Empresa 3</li><li>Empresa 4</li>
-      <li>Empresa 5</li><li>Empresa 6</li><li>Empresa 7</li><li>Empresa 8</li>
+      
     </ul>
     <a class="btn btn-primario" href="expositores.html">Ver todos</a>
   </section>
