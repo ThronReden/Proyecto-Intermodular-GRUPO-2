@@ -1,11 +1,13 @@
 
 :root {
-  --azul: #0a1a4a;
-  --azul-2: #12286b;
-  --azul-claro: #1d3a8f;
+  --azul: #071a45;
+  --azul-2: #0e2a6b;
+  --azul-claro: #2456c9;
   --amarillo: #ffc400;
   --blanco: #fff;
-  --gris: #f3f5fa;
+  --gris: #edf2fb;
+  --acero: #9db8ff;
+  --metal: linear-gradient(135deg, #06143a 0%, #12348a 48%, #0a1f55 100%);
   --texto: #1a2140;
   --radio: 12px;
 }
@@ -183,3 +185,51 @@ footer input { padding: .6rem; border: 0; border-radius: 6px; font-family: inher
 .miembro img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 .miembro h3 { margin-top: .9rem; font-size: 1rem; }
 .miembro p { font-size: .8rem; color: var(--amarillo); font-weight: 600; }
+
+
+/* ===== TEMA: azules metálicos y botones con aura ===== */
+.nav { background: linear-gradient(180deg, #14398f, #071a45); border-bottom: 1px solid rgba(157,184,255,.35); box-shadow: 0 4px 20px rgba(7,26,69,.45); }
+.logo { text-shadow: 0 0 14px rgba(157,184,255,.7); }
+.nav a:hover, .nav a.active { text-shadow: 0 0 10px rgba(255,196,0,.45); }
+
+.hero, .pagina-titulo, body .nos {
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(255,255,255,.08) 50%, transparent 62%),
+    radial-gradient(circle at 78% 30%, rgba(120,170,255,.5), transparent 55%),
+    radial-gradient(circle at 8% 95%, rgba(36,86,201,.5), transparent 50%),
+    var(--metal);
+}
+.countdown { background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); border: 1px solid rgba(157,184,255,.4); box-shadow: 0 0 24px rgba(80,140,255,.3); backdrop-filter: blur(4px); }
+.units b { text-shadow: 0 0 14px rgba(157,184,255,.75); }
+
+/* Botones con aura brillante de su color */
+.btn { transition: transform .15s, box-shadow .25s; }
+.btn-primario { background: linear-gradient(180deg, #ffe066, #ffc400 55%, #f0a800); box-shadow: 0 0 16px rgba(255,196,0,.55), inset 0 1px 0 rgba(255,255,255,.55); }
+.btn-primario:hover { box-shadow: 0 0 30px rgba(255,196,0,.9), inset 0 1px 0 rgba(255,255,255,.55); }
+.btn-secundario { background: linear-gradient(180deg, #ffffff, #d9e5ff); box-shadow: 0 0 16px rgba(157,184,255,.65); }
+.btn-secundario:hover { box-shadow: 0 0 30px rgba(157,184,255,.95); }
+.btn-borde { border-color: rgba(157,184,255,.85); background: rgba(255,255,255,.05); box-shadow: 0 0 14px rgba(120,170,255,.45), inset 0 0 12px rgba(120,170,255,.18); }
+.btn-borde:hover { box-shadow: 0 0 28px rgba(120,170,255,.85), inset 0 0 16px rgba(120,170,255,.3); }
+
+/* Fondos de sección con degradado frío */
+.beneficios { background: linear-gradient(180deg, #ffffff, #eef3fd); }
+.funciona, .contenido { background: linear-gradient(180deg, #e7eefb, #f6f9ff); }
+
+/* Tarjetas con borde acerado y sombra azulada */
+.tarjetas article, .pasos article, .lista-expositores li, .sesiones li, .conferencias-lista li, .form-registro, .candidatos label, .logos li {
+  background: linear-gradient(180deg, #ffffff, #f2f7ff);
+  border: 1px solid rgba(36,86,201,.16);
+  box-shadow: 0 6px 22px rgba(18,52,138,.14);
+}
+.sesiones li, .conferencias-lista li { border-left: 4px solid var(--amarillo); }
+.pasos .central { background: var(--metal); border-color: rgba(157,184,255,.5); box-shadow: 0 0 26px rgba(36,86,201,.45); }
+.lista-expositores .area { background: linear-gradient(135deg, #12348a, #071a45); box-shadow: 0 0 10px rgba(36,86,201,.4); }
+.miembro figure { box-shadow: 0 0 22px rgba(157,184,255,.35); }
+@media (prefers-reduced-motion: no-preference) {
+  .tarjetas article, .lista-expositores li { transition: transform .2s, box-shadow .2s; }
+  .tarjetas article:hover, .lista-expositores li:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(36,86,201,.3); }
+}
+
+/* Pie metálico */
+footer { background: linear-gradient(180deg, #0e2a6b, #050f2c); border-top: 1px solid rgba(157,184,255,.3); }
+.redes a { background: linear-gradient(180deg, #ffe066, #ffc400); box-shadow: 0 0 12px rgba(255,196,0,.6); }
